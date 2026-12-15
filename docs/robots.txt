@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://heisenberg06969.github.io/HyperH/sitemap.xml

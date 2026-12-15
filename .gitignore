@@ -10,3 +10,5 @@ build/
 *.flac
 .DS_Store
 Thumbs.db
+docs/
+step-up.md
