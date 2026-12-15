@@ -987,7 +987,7 @@ class TrayController:
             wrap.pack(fill="both", expand=True)
 
             tk.Label(
-                wrap, text=title_txt.upper(), bg=_BG, fg=_ACCENT, font=("Segoe UI Semibold", 9)
+                wrap, text=title_txt.upper(), bg=_BG, fg=_CYAN, font=("Segoe UI Semibold", 9)
             ).pack(anchor="w", pady=(0, 8))
 
             swatches = (
@@ -1046,7 +1046,7 @@ class TrayController:
                     fg=_TEXT,
                     troughcolor=_BG,
                     highlightthickness=0,
-                    activebackground=_ACCENT,
+                    activebackground=_CYAN,
                     length=170,
                 ).pack(side="left", padx=6)
 
