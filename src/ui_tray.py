@@ -505,16 +505,16 @@ class TrayController:
         timers = self.get_timers() if self.get_timers else []
         if not timers:
             return [pystray.MenuItem("No active timers", None, enabled=False)]
+        def _make_cancel_cb(timer_id: str) -> Callable[[], None]:
+            return lambda: self.on_cancel_timer(timer_id) if self.on_cancel_timer else None
+
         items: list[pystray.MenuItem] = []
         for t in timers:
-            tid = t.id
             preview = (t.message[:28] + "...") if len(t.message) > 28 else t.message
             items.append(
                 pystray.MenuItem(
                     f"Cancel ({t.label}): {preview}",
-                    lambda _icon, _item, timer_id=tid: (
-                        self.on_cancel_timer(timer_id) if self.on_cancel_timer else None
-                    ),
+                    _make_cancel_cb(t.id),
                 )
             )
         return items
