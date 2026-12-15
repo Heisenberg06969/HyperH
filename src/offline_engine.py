@@ -8,8 +8,6 @@ import logging
 import shutil
 import threading
 import time
-
-_log = logging.getLogger("hyperh")
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -43,6 +41,7 @@ from src.formatter import (
 from src.groq_client import DictationResult
 from src.timers import ParsedReminder, parse_reminder_command
 
+_log = logging.getLogger("hyperh")
 MODELS_DIR = CONFIG_DIR / "models"
 STT_MODELS_DIR = MODELS_DIR / "stt"
 LLM_MODELS_DIR = MODELS_DIR / "llm"
