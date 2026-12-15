@@ -829,7 +829,7 @@ class OfflineEngine:
                     custom_dictionary=custom_dictionary,
                 )
                 user_content = prepare_ai_input(text_for_fmt, ai_mode)
-                temp = 0.2 if ai_mode == "full_prompt" else 0.0
+                temp = 0.2 if ai_mode in ("full_prompt", "prompt_improver") else 0.0
             else:
                 sys_prompt = build_formatter_system_prompt(
                     mode=app_mode,

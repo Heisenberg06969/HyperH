@@ -944,7 +944,7 @@ class TrayController:
         ai_var = tk.BooleanVar(value=cfg.ai_commands_enabled)
         ttk.Checkbutton(
             card_beh,
-            text="Enable AI ask-in-flow (ask Hyper / Hey Hyper)",
+            text="Enable AI commands (Hey Hyper / ask Hyper / improve prompt)",
             variable=ai_var,
             style="Dark.TCheckbutton",
         ).pack(anchor="w", pady=2)
