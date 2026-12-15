@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperH — Speak Messy, Type Clean Anywhere</title>
+  <meta name="description" content="Hold one key on Windows, speak naturally, and let HyperH clean up mistakes, format text, answer questions, and paste cleanly into any app." />
+  <link rel="icon" href="assets/hyperh_logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <img src="assets/hyperh_logo.svg" width="28" height="28" alt="HyperH icon" />
+        <span>HyperH</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#demo-lab">Try It Live</a>
+        <a href="#compare">Why HyperH</a>
+        <a href="#features">Features</a>
+        <a href="#start">Get Started</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-sm btn-primary" href="#start">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">
+            Speak messy.<br />
+            <span class="accent">Type clean anywhere.</span>
+          </h1>
+          <p class="hero-sub">
+            Hold <kbd>Right Alt</kbd> inside Gmail, WhatsApp, Docs, or Slack. HyperH removes pauses and self-corrections, formats numbers and times, and types neatly right where your cursor is.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#demo-lab">Try It Live Below</a>
+            <a class="btn" href="#start">Get Started in 2 Min</a>
+          </div>
+          <div class="promise-strip" aria-label="Core benefits">
+            <div class="promise-item">
+              <div class="promise-title orange">Works in every app</div>
+              <div class="promise-desc">No extra windows or copy-pasting</div>
+            </div>
+            <div class="promise-item">
+              <div class="promise-title">Online or offline</div>
+              <div class="promise-desc">Keep working even without Wi-Fi</div>
+            </div>
+            <div class="promise-item">
+              <div class="promise-title">$0 / month</div>
+              <div class="promise-desc">Free &amp; open source, no subscription</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="pill-stage" aria-label="Interactive capsule indicator preview">
+          <div class="stage-top">
+            <span class="stage-live-dot">What floats on your screen</span>
+            <button class="btn btn-sm" id="autoCycleBtn" type="button" aria-pressed="true">Auto Play: On</button>
+          </div>
+          <div class="pill-viewport">
+            <canvas id="heroPillCanvas" aria-label="Animated HyperH floating pill preview"></canvas>
+            <div class="pill-caption" id="pillCaption">Hold Right Alt — listens while you speak</div>
+          </div>
+          <div class="pill-controls" role="group" aria-label="Preview indicator states">
+            <button class="state-btn" type="button" data-pill-state="orange" aria-pressed="true">
+              <span class="state-swatch" style="background:#FE6807"></span>Talking
+            </button>
+            <button class="state-btn" type="button" data-pill-state="locked" aria-pressed="false">
+              <span class="state-swatch" style="background:#FF9248"></span>Hands-Free
+            </button>
+            <button class="state-btn" type="button" data-pill-state="amber" aria-pressed="false">
+              <span class="state-swatch" style="background:#FDBA74"></span>Tidying
+            </button>
+            <button class="state-btn" type="button" data-pill-state="green" aria-pressed="false">
+              <span class="state-swatch" style="background:#22C55E"></span>Typed
+            </button>
+            <button class="state-btn" type="button" data-pill-state="rewrite" aria-pressed="false">
+              <span class="state-swatch" style="background:#F2F0EC"></span>Edit Text
+            </button>
+          </div>
+          <p class="stage-note">
+            Floats gently above your app without stealing focus or covering what you're reading.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="demo-lab">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">See How It Cleans Up Real Speech</h2>
+            <p class="section-lead">
+              Click any real-life scenario below—or edit the sentence yourself—to see what HyperH puts on your screen.
+            </p>
+          </div>
+          <span class="preview-pill">Interactive Preview</span>
+        </div>
+
+        <div class="lab-shell">
+          <div class="lab-tabs" role="tablist" aria-label="HyperH interactive preview modes">
+            <button class="lab-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-backtrack" id="tab-backtrack">
+              Fixes Mistakes
+            </button>
+            <button class="lab-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-ask" id="tab-ask">
+              Ask AI &amp; Rewrite
+            </button>
+            <button class="lab-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-engine" id="tab-engine">
+              Online or Offline
+            </button>
+          </div>
+
+          <!-- Tab 1: Fixes Mistakes -->
+          <div class="lab-panel" id="panel-backtrack" role="tabpanel" aria-labelledby="tab-backtrack">
+            <div class="preset-row" id="presetBar">
+              <span class="preset-label">Pick an example:</span>
+            </div>
+            <div class="io-grid">
+              <div class="io-box">
+                <div class="io-head">
+                  <span>WHAT YOU SAY OUT LOUD</span>
+                  <select class="select-inline" id="appModeSelect" aria-label="Where you are typing">
+                    <option value="default">Style: Normal Message</option>
+                    <option value="email">Style: Work Email</option>
+                    <option value="chat">Style: Quick Chat</option>
+                    <option value="code">Style: Tech Notes</option>
+                  </select>
+                </div>
+                <textarea class="io-textarea" id="rawSpeechInput" aria-label="Spoken words preview">Let's schedule the call for 2 pm, sorry uh actually 4 30 pm, total budget is five hundred rupees and 95 percent confirmed.</textarea>
+                <div class="io-toolbar">
+                  <span class="helper-hint">Edit the text or pick another example</span>
+                  <button class="btn btn-sm btn-primary" id="runDictationBtn" type="button">Clean Text</button>
+                </div>
+              </div>
+              <div class="io-box">
+                <div class="io-head">
+                  <span>WHAT APPEARS ON YOUR SCREEN</span>
+                  <span class="status-tag" id="dictPathBadge">Cleaned &amp; Formatted</span>
+                </div>
+                <div class="io-output" id="cleanOutput" aria-live="polite"></div>
+                <div class="result-note" id="dictTelemetry"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Ask AI & Rewrite -->
+          <div class="lab-panel" id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" hidden>
+            <div class="preset-row" id="askChipBar">
+              <span class="preset-label">Try a workflow:</span>
+            </div>
+            <div class="io-grid">
+              <div class="io-box">
+                <div class="io-head">
+                  <span id="askInputTitle">ASK AI WHILE TALKING</span>
+                  <span class="helper-hint">Stay inside your app</span>
+                </div>
+                <div class="io-output" id="askInputBox"></div>
+                <div class="instruction-note" id="askInstructionBox"></div>
+              </div>
+              <div class="io-box">
+                <div class="io-head">
+                  <span>FINAL RESULT ON SCREEN</span>
+                  <span class="status-tag ok">Clipboard Kept Safe</span>
+                </div>
+                <div class="io-output" id="askOutputBox" aria-live="polite"></div>
+                <div class="result-note" id="askTelemetry"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Online or Offline -->
+          <div class="lab-panel" id="panel-engine" role="tabpanel" aria-labelledby="tab-engine" hidden>
+            <div class="engine-grid" role="group" aria-label="Choose how HyperH runs">
+              <button class="engine-card" type="button" data-engine="cloud" aria-pressed="true">
+                <span class="engine-card-meta">FASTEST SETUP · LIGHT ON PC</span>
+                <span class="engine-card-title">Online Mode (Free Key)</span>
+                <p class="engine-card-desc">Best accuracy with almost zero memory used. Paste a free key once during setup and start speaking.</p>
+              </button>
+              <button class="engine-card" type="button" data-engine="hybrid" aria-pressed="false">
+                <span class="engine-card-meta">VOICE STAYS ON YOUR PC</span>
+                <span class="engine-card-title">Private Hybrid Mode</span>
+                <p class="engine-card-desc">Turns your audio into text right on your computer so voice clips stay private, then cleans grammar online.</p>
+              </button>
+              <button class="engine-card" type="button" data-engine="offline" aria-pressed="false">
+                <span class="engine-card-meta">NO INTERNET REQUIRED</span>
+                <span class="engine-card-title">100% Offline Mode</span>
+                <p class="engine-card-desc">Download an offline model inside Settings and dictate anywhere—on flights or with Wi-Fi turned off.</p>
+              </button>
+            </div>
+
+            <div class="quota-board">
+              <div class="quota-bar-wrap">
+                <div>
+                  <div class="quota-row-top">
+                    <span>Listening (Speech to Text)</span>
+                    <span id="sttQuotaLabel">Online fast voice · Plenty left today</span>
+                  </div>
+                  <div class="quota-track"><div class="quota-fill" id="sttQuotaFill" style="width:14%"></div></div>
+                </div>
+                <div>
+                  <div class="quota-row-top">
+                    <span>Smart Cleanup &amp; Formatting</span>
+                    <span id="llmQuotaLabel">Primary smart helper · Active</span>
+                  </div>
+                  <div class="quota-track"><div class="quota-fill" id="llmQuotaFill" style="width:36%"></div></div>
+                </div>
+                <div class="chain-pills" id="chainPills" aria-label="Automatic backup chain"></div>
+              </div>
+              <div class="quota-actions">
+                <p class="engine-summary" id="engineSummary"></p>
+                <div class="btn-row">
+                  <button class="btn btn-sm btn-primary" id="sim429Btn" type="button">Test Automatic Backup</button>
+                  <button class="btn btn-sm" id="resetQuotaBtn" type="button">Reset Preview</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Why People Switch From Windows Win + H</h2>
+            <p class="section-lead">
+              Built-in voice typing captures every "um" and mistake literally. Paid apps lock features behind monthly subscriptions. HyperH keeps things simple and free.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>What Matters</th>
+                <th class="col-hyperh">HyperH</th>
+                <th>Windows Win + H</th>
+                <th>Paid Voice Apps</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Fixes rambling &amp; corrections?</td>
+                <td class="col-hyperh">Yes — cleans pauses and "sorry, change that" edits before typing</td>
+                <td>No — types what you said literally</td>
+                <td>Usually yes</td>
+              </tr>
+              <tr>
+                <td>Slows down your PC?</td>
+                <td class="col-hyperh">No — sleeps quietly until you press your key</td>
+                <td>Light</td>
+                <td>Often heavy background windows</td>
+              </tr>
+              <tr>
+                <td>Monthly subscription?</td>
+                <td class="col-hyperh">Free — $0 per month</td>
+                <td>Free</td>
+                <td>Paid monthly fee</td>
+              </tr>
+              <tr>
+                <td>Ask AI or rewrite highlighted text?</td>
+                <td class="col-hyperh">Built in — ask mid-sentence or press Ctrl+Alt+H to rewrite</td>
+                <td>Not available</td>
+                <td>Depends on paid plan</td>
+              </tr>
+              <tr>
+                <td>Works without internet?</td>
+                <td class="col-hyperh">Yes — turn on 100% offline mode anytime</td>
+                <td>Requires internet</td>
+                <td>Usually requires internet</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Designed for Everyday Writing</h2>
+            <p class="section-lead">
+              Built around real habits—speaking fast, changing your mind, and working across a dozen open apps.
+            </p>
+          </div>
+        </div>
+
+        <div class="spotlights">
+          <article class="spotlight-card">
+            <div class="spotlight-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FE6807" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+              </svg>
+            </div>
+            <h3>Speak Like a Person, Not a Robot</h3>
+            <p>
+              Stop rehearsing sentences before talking. Say "um," pause to think, change your meeting time halfway through, or read out currency and times—HyperH formats the clean version once you finish speaking.
+            </p>
+          </article>
+
+          <article class="spotlight-card">
+            <div class="spotlight-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FE6807" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="3" width="8" height="4" rx="1" />
+                <path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" />
+              </svg>
+            </div>
+            <h3>Your Clipboard Stays Untouched</h3>
+            <p>
+              Had an important link or paragraph copied? HyperH types your dictated message smoothly into the active window and puts whatever was on your clipboard right back where it was.
+            </p>
+          </article>
+        </div>
+
+        <div class="feature-strip">
+          <div class="feature-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FE6807" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h10M4 18h14" />
+            </svg>
+            <h4>Voice Commands &amp; Lists</h4>
+            <p>Say "new line," "press enter," or dictate numbered lists without touching the keyboard.</p>
+          </div>
+          <div class="feature-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FE6807" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <h4>Helpful Reminders</h4>
+            <p>Say "Hey Hyper, remind me in 15 minutes"—it reminds you later along with which app you used.</p>
+          </div>
+          <div class="feature-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FE6807" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M14 4l6 6-10 10H4v-6L14 4Z" />
+            </svg>
+            <h4>Highlight &amp; Fix</h4>
+            <p>Select any draft, hold Ctrl+Alt+H, and tell HyperH to shorten, formalize, or translate it.</p>
+          </div>
+          <div class="feature-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FE6807" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+            <h4>Saved Shortcuts</h4>
+            <p>Turn a short spoken phrase into a full booking link, email sign-off, or address anytime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-last" id="start">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Start in Two Minutes</h2>
+            <p class="section-lead">
+              When HyperH opens the first time, a friendly setup screen walks you through testing your mic, picking your shortcut key, and choosing online or offline mode.
+            </p>
+          </div>
+        </div>
+
+        <div class="terminal-box">
+          <pre class="code-block"><span class="comment"># 1. Install on Windows (Python 3.10+)</span>
+<span class="cmd">pip install -r requirements.txt</span>
+
+<span class="comment"># 2. Launch HyperH (opens your guided Setup Wizard)</span>
+<span class="cmd">python run.py</span>
+
+<span class="comment"># 3. Hold Right Alt anywhere to speak · Highlight + Ctrl+Alt+H to rewrite</span></pre>
+          <div class="start-meta">
+            <span class="helper-hint">Works with a free key from console.groq.com or 100% offline</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/hyperh_logo.svg" width="20" height="20" alt="HyperH icon" />
+        <span>HyperH · Voice dictation built for Windows</span>
+      </div>
+      <div class="footer-links">
+        <a href="#demo-lab">Try It Live</a>
+        <a href="#compare">Why HyperH</a>
+        <a href="#features">Features</a>
+        <a href="#start">Get Started</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

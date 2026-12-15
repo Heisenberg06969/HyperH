@@ -1,0 +1,22 @@
+# HyperH — C/C++/Rust-backed Python dependencies (Python 3.11+ on Windows)
+
+# Audio capture (PortAudio C) & DSP (C/BLAS)
+sounddevice>=0.4.6,<1.0
+numpy>=1.26.0,<3.0
+
+# Voice Activity Detection (WebRTC C++ VAD prebuilt wheels)
+webrtcvad-wheels>=2.0.14,<3.0
+
+# In-memory FLAC encoding (libsndfile + libFLAC C)
+soundfile>=0.12.1,<1.0
+
+# Persistent HTTP/2 client (C/OpenSSL) & SIMD JSON (Rust)
+httpx[http2]>=0.27.0,<1.0
+orjson>=3.10.0,<4.0
+
+# System tray icon
+pystray>=0.19.5,<1.0
+Pillow>=10.3.0,<12.0
+
+# Testing
+pytest>=8.0.0,<9.0

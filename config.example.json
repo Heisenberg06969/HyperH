@@ -1,0 +1,28 @@
+{
+  "engine_mode": "cloud",
+  "groq_api_key": "",
+  "stt_model": "whisper-large-v3-turbo",
+  "llm_model": "openai/gpt-oss-20b",
+  "offline_stt_model": "base.en",
+  "offline_llm_model": "none",
+  "hotkey": "right_alt",
+  "hotkey_vk": null,
+  "rewrite_hotkey": "ctrl+alt+h",
+  "double_tap_lock_ms": 350,
+  "language": "en",
+  "custom_dictionary": [
+    "HyperH",
+    "Groq",
+    "Kolkata"
+  ],
+  "snippets": {},
+  "auto_app_mode": true,
+  "mode_override": "auto",
+  "audio_device": null,
+  "min_duration_ms": 300,
+  "vad_aggressiveness": 2,
+  "restore_clipboard": true,
+  "clipboard_restore_delay_ms": 120,
+  "voice_commands_enabled": true,
+  "ai_commands_enabled": true
+}
