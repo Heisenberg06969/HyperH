@@ -8,7 +8,7 @@ import threading
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import ttk
+from tkinter import colorchooser, ttk
 from typing import Callable
 
 import pystray
@@ -956,6 +956,40 @@ class TrayController:
             style="Dark.TCheckbutton",
         ).pack(anchor="w", pady=2)
 
+        llm_ring_var = tk.StringVar(value=cfg.pill_llm_quota_color or "#38BDF8")
+        stt_ring_var = tk.StringVar(value=cfg.pill_stt_quota_color or "#22C55E")
+        ring_row = ttk.Frame(card_beh, style="Dark.TFrame")
+        ring_row.pack(fill="x", pady=(8, 2))
+        ttk.Label(ring_row, text="Pill Quota Ring Colors:", style="Muted.TLabel").pack(side="left", padx=(0, 10))
+
+        def _make_color_picker(label_txt: str, var: tk.StringVar) -> None:
+            ttk.Label(ring_row, text=label_txt, style="Muted.TLabel").pack(side="left", padx=(4, 5))
+            swatch = tk.Label(
+                ring_row,
+                width=2,
+                bg=var.get(),
+                relief="solid",
+                bd=1,
+                cursor="hand2",
+            )
+            swatch.pack(side="left", padx=(0, 4))
+
+            def _pick(_e: object = None) -> None:
+                picked = colorchooser.askcolor(color=var.get(), parent=win, title=f"Choose {label_txt} Color")
+                if picked and picked[1]:
+                    hex_col = str(picked[1]).upper()
+                    var.set(hex_col)
+                    try:
+                        swatch.configure(bg=hex_col)
+                    except tk.TclError:
+                        pass
+
+            swatch.bind("<Button-1>", _pick)
+            ttk.Button(ring_row, text="Pick", style="Dark.TButton", command=_pick).pack(side="left", padx=(0, 10))
+
+        _make_color_picker("Left (LLM)", llm_ring_var)
+        _make_color_picker("Right (STT)", stt_ring_var)
+
         # ---------------- TAB 2: Models & Local ----------------
         ttk.Label(tab_models, text="SELECTED MODELS & STYLE", style="Section.TLabel").pack(
             anchor="w", pady=(0, 5)
@@ -1561,6 +1595,8 @@ class TrayController:
                 ai_commands_enabled=ai_var.get(),
                 smart_llm_bypass=bypass_var.get(),
                 custom_prompt=get_custom_prompt(),
+                pill_llm_quota_color=llm_ring_var.get().strip() or "#38BDF8",
+                pill_stt_quota_color=stt_ring_var.get().strip() or "#22C55E",
                 setup_completed=True,
             )
             save_config(updated)

@@ -20,6 +20,8 @@ from src.history import (
     FAILED_CLIP_PATH,
     append_history,
     clear_failed_audio_backup,
+    get_model_rate_statuses,
+    get_usage_summary,
     save_failed_audio_backup,
 )
 from src.offline_engine import OfflineEngine, OfflineEngineError, is_stt_model_downloaded
@@ -102,6 +104,7 @@ class HyperHApp:
             on_quit=self.shutdown,
         )
         self.timers = TimerManager(on_fire=self.tray.show_reminder_popup)
+        self._refresh_pill_quota(config)
 
     def _toggle_pause(self) -> bool:
         paused = not self.hotkey.is_paused()
@@ -132,6 +135,7 @@ class HyperHApp:
                 rw_vk, rw_mods = updated.resolve_rewrite_hotkey()
                 self.hotkey.update_rewrite_hotkey(rw_vk, rw_mods)
                 self.hotkey.double_tap_lock_ms = updated.double_tap_lock_ms
+        self._refresh_pill_quota(updated)
         if updated.engine_mode in ("offline", "hybrid"):
             target_llm = updated.offline_llm_model if updated.engine_mode == "offline" else "none"
             if not self.offline.is_loaded(
@@ -144,6 +148,43 @@ class HyperHApp:
                     name="HyperHOfflineWarmup",
                     daemon=True,
                 ).start()
+
+    def _refresh_pill_quota(self, cfg: HyperHConfig | None = None) -> None:
+        """Sync live STT (right half) and LLM (left half) remaining quota arcs onto the pill."""
+        c = cfg or self.config
+        try:
+            summary = get_usage_summary()
+            rows = get_model_rate_statuses(
+                c.stt_model,
+                c.llm_model,
+                engine_mode=c.engine_mode,
+                offline_stt_model=c.offline_stt_model,
+                offline_llm_model=c.offline_llm_model,
+            )
+            stt_row = next((r for r in rows if r["role"] == "STT" and r.get("active")), rows[0])
+            llm_row = next((r for r in rows if r["role"] == "LLM" and r.get("active")), rows[-1])
+
+            def _ratio(row: dict[str, object], fallback_rem: int, fallback_lim: int) -> float:
+                if row.get("local"):
+                    return 1.0
+                lim = row.get("limit")
+                rem = row.get("remaining")
+                if isinstance(lim, int) and lim > 0 and isinstance(rem, int):
+                    return max(0.0, min(1.0, rem / lim))
+                if fallback_lim > 0:
+                    return max(0.0, min(1.0, fallback_rem / fallback_lim))
+                return 1.0
+
+            stt_r = _ratio(stt_row, int(summary.get("daily_remaining", 100)), max(1, int(summary.get("daily_limit", 100))))
+            llm_r = _ratio(llm_row, int(summary.get("llm_remaining", 100)), max(1, int(summary.get("llm_limit", 100))))
+            self.pill.set_quota(
+                stt_r,
+                llm_r,
+                stt_color=c.pill_stt_quota_color,
+                llm_color=c.pill_llm_quota_color,
+            )
+        except Exception:
+            logger.debug("Failed to refresh pill quota ring", exc_info=True)
 
     def _local_stt_override(
         self, flac_bytes: bytes, exe_name: str, window_title: str, cfg: HyperHConfig
@@ -530,6 +571,7 @@ class HyperHApp:
             prompt_tokens=result.prompt_tokens,
             completion_tokens=result.completion_tokens,
         )
+        self._refresh_pill_quota(cfg)
         if result.reminder is not None:
             self.pill.show_notice(f"Reminder set for {result.reminder.label}")
         elif stt_fallback_notice:

@@ -56,6 +56,21 @@ _THEME_BG: dict[str, tuple[int, int, int, int]] = {
 }
 
 _BAR_BASE_HEIGHTS = (9.0, 18.0, 26.0, 15.0, 22.0, 11.0, 17.0)
+_RING_TRACK = (39, 36, 51, 210)
+
+
+def _parse_hex_rgba(value: str, fallback: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    """Parse '#RRGGBB' hex strings into opaque RGBA tuples, falling back safely."""
+    cleaned = (value or "").strip().lstrip("#")
+    if len(cleaned) != 6:
+        return fallback
+    try:
+        r = int(cleaned[0:2], 16)
+        g = int(cleaned[2:4], 16)
+        b = int(cleaned[4:6], 16)
+    except ValueError:
+        return fallback
+    return (r, g, b, 255)
 
 
 class _POINT(ctypes.Structure):
@@ -204,9 +219,13 @@ class FloatingPill:
         self._phase = 0.0
         self._rms_target = 0.0
         self._rms_smooth = 0.0
+        self._stt_quota_ratio = 1.0
+        self._llm_quota_ratio = 1.0
+        self._stt_quota_color = "#22C55E"
+        self._llm_quota_color = "#38BDF8"
 
         self._font_2x = _load_ui_font(12 * _SCALE)
-        self._base_cache: dict[tuple[int, str], Image.Image] = {}
+        self._base_cache: dict[tuple[Any, ...], Image.Image] = {}
 
         self.win = tk.Toplevel(root)
         self.win.withdraw()
@@ -240,8 +259,14 @@ class FloatingPill:
         )
 
     def _get_base_capsule_2x(self, width: int, theme_key: str) -> Image.Image:
-        """Build or fetch cached 2x-supersampled capsule shell + circular emblem."""
-        key = (width, theme_key)
+        """Build or fetch cached 2x-supersampled capsule shell, emblem, and dual quota arcs."""
+        stt_r = max(0.0, min(1.0, self._stt_quota_ratio))
+        llm_r = max(0.0, min(1.0, self._llm_quota_ratio))
+        stt_step = round(stt_r * 36)  # ~5-degree precision
+        llm_step = round(llm_r * 36)
+        stt_col = self._stt_quota_color.strip().upper()
+        llm_col = self._llm_quota_color.strip().upper()
+        key = (width, theme_key, stt_step, llm_step, stt_col, llm_col)
         cached = self._base_cache.get(key)
         if cached is not None:
             return cached
@@ -269,9 +294,34 @@ class FloatingPill:
             width=1 * s,
         )
 
-        # Left circular emblem (34x34 at 1x)
-        em_x0, em_y0 = 9 * s, 9 * s
-        em_x1, em_y1 = 43 * s, 43 * s
+        # Dual half-circle quota ring around the left emblem (Left = LLM, Right = STT)
+        ring_box = (6.5 * s, 6.5 * s, 45.5 * s, 45.5 * s)
+        ring_w = max(2, int(2.0 * s))
+        draw.arc(ring_box, start=98, end=262, fill=_RING_TRACK, width=ring_w)
+        draw.arc(ring_box, start=278, end=82, fill=_RING_TRACK, width=ring_w)
+
+        llm_rgba = _parse_hex_rgba(llm_col, (56, 189, 248, 255))
+        stt_rgba = _parse_hex_rgba(stt_col, (34, 197, 94, 255))
+        if llm_r > 0.01:
+            draw.arc(
+                ring_box,
+                start=98,
+                end=98 + (164.0 * llm_r),
+                fill=llm_rgba,
+                width=ring_w,
+            )
+        if stt_r > 0.01:
+            draw.arc(
+                ring_box,
+                start=(82 - (164.0 * stt_r)) % 360,
+                end=82,
+                fill=stt_rgba,
+                width=ring_w,
+            )
+
+        # Left circular emblem (centered inside the dual quota arc)
+        em_x0, em_y0 = 10 * s, 10 * s
+        em_x1, em_y1 = 42 * s, 42 * s
         draw.ellipse((em_x0, em_y0, em_x1, em_y1), fill=accent)
 
         # Mini waveform silhouette inside emblem (dot + 4 rounded bars)
@@ -297,6 +347,8 @@ class FloatingPill:
             draw.rounded_rectangle((37.4 * s, 12.5 * s, 42.6 * s, 16.5 * s), radius=s, fill=accent)
             draw.ellipse((39.3 * s, 13.8 * s, 40.7 * s, 15.2 * s), fill=_BG)
 
+        if len(self._base_cache) >= 48:
+            self._base_cache.clear()
         self._base_cache[key] = img
         return img
 
@@ -561,6 +613,14 @@ class FloatingPill:
                 )
                 self._present_image(frame)
                 self._schedule_hide(2200)
+            elif cmd == "quota":
+                stt_r, llm_r, stt_col, llm_col = arg
+                self._stt_quota_ratio = max(0.0, min(1.0, float(stt_r)))
+                self._llm_quota_ratio = max(0.0, min(1.0, float(llm_r)))
+                if stt_col:
+                    self._stt_quota_color = str(stt_col)
+                if llm_col:
+                    self._llm_quota_color = str(llm_col)
             elif cmd == "hide":
                 self._cancel_hide_timer()
                 self._hide_now()
@@ -589,6 +649,17 @@ class FloatingPill:
 
     def show_notice(self, message: str) -> None:
         self._post("notice", message)
+
+    def set_quota(
+        self,
+        stt_ratio: float,
+        llm_ratio: float,
+        *,
+        stt_color: str | None = None,
+        llm_color: str | None = None,
+    ) -> None:
+        """Update remaining STT (right arc) and LLM (left arc) quota ratios and colors."""
+        self._post("quota", (stt_ratio, llm_ratio, stt_color, llm_color))
 
     def hide(self) -> None:
         self._post("hide")

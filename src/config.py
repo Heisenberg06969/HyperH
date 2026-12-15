@@ -73,6 +73,8 @@ class HyperHConfig:
     ai_commands_enabled: bool = True
     smart_llm_bypass: bool = True
     custom_prompt: str = ""
+    pill_llm_quota_color: str = "#38BDF8"
+    pill_stt_quota_color: str = "#22C55E"
     setup_completed: bool = False
 
     def effective_api_key(self) -> str:
