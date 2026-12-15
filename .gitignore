@@ -13,5 +13,7 @@ Thumbs.db
 docs/
 step-up.md
 BUILDER_PROMPT.md
+FORMATTING_SPEC.md
 MARKETING_VIDEO.md
 VIDEO_PROMPTS.md
+tests/

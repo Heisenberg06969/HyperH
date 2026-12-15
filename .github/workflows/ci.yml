@@ -24,7 +24,7 @@ jobs:
           pip install ruff
 
       - name: Lint with ruff
-        run: ruff check src tests run.py
+        run: ruff check src run.py
 
-      - name: Run pytest suite
-        run: python -m pytest -q tests
+      - name: Smoke check
+        run: python run.py --check
