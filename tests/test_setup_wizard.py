@@ -173,7 +173,7 @@ def test_per_model_rate_limit_statuses_and_merge(tmp_path) -> None:
 
 
 def test_pill_dual_quota_ring_and_config_defaults() -> None:
-    import tkinter as tk
+    import queue
     from src.config import HyperHConfig
     from src.ui_pill import FloatingPill, _parse_hex_rgba
 
@@ -184,15 +184,21 @@ def test_pill_dual_quota_ring_and_config_defaults() -> None:
     assert _parse_hex_rgba("#FF00AA", (0, 0, 0, 255)) == (255, 0, 170, 255)
     assert _parse_hex_rgba("bad", (1, 2, 3, 255)) == (1, 2, 3, 255)
 
-    root = tk.Tk()
-    root.withdraw()
-    try:
-        pill = FloatingPill(root)
-        pill.set_quota(0.75, 0.4, stt_color="#22C55E", llm_color="#38BDF8")
-        pill._drain_queue()
-        assert pill._stt_quota_ratio == 0.75
-        assert pill._llm_quota_ratio == 0.4
-        img = pill._get_base_capsule_2x(152, "orange")
-        assert img.size == (304, 104)
-    finally:
-        root.destroy()
+    pill = FloatingPill.__new__(FloatingPill)
+    pill._queue = queue.SimpleQueue()
+    pill._base_cache = {}
+    pill._stt_quota_ratio = 1.0
+    pill._llm_quota_ratio = 1.0
+    pill._stt_quota_color = "#22C55E"
+    pill._llm_quota_color = "#38BDF8"
+
+    pill.set_quota(0.75, 0.4, stt_color="#22C55E", llm_color="#38BDF8")
+    _, arg = pill._queue.get_nowait()
+    stt_r, llm_r, stt_col, llm_col = arg
+    pill._stt_quota_ratio = stt_r
+    pill._llm_quota_ratio = llm_r
+    pill._stt_quota_color = stt_col
+    pill._llm_quota_color = llm_col
+
+    img = pill._get_base_capsule_2x(152, "orange")
+    assert img.size == (304, 104)

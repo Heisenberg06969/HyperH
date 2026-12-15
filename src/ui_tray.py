@@ -8,7 +8,7 @@ import threading
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import colorchooser, ttk
+from tkinter import ttk
 from typing import Callable
 
 import pystray
@@ -962,6 +962,120 @@ class TrayController:
         ring_row.pack(fill="x", pady=(8, 2))
         ttk.Label(ring_row, text="Pill Quota Ring Colors:", style="Muted.TLabel").pack(side="left", padx=(0, 10))
 
+        def _ask_dark_color(title_txt: str, initial_hex: str) -> str | None:
+            dlg = tk.Toplevel(win)
+            dlg.title(f"HyperH — {title_txt}")
+            dlg.configure(bg=_BG)
+            dlg.resizable(False, False)
+            dlg.transient(win)
+            dlg.grab_set()
+            _apply_dark_titlebar(dlg)
+
+            result: list[str | None] = [None]
+            cur = (initial_hex or "#38BDF8").strip().upper()
+            if not (cur.startswith("#") and len(cur) == 7):
+                cur = "#38BDF8"
+            try:
+                r0, g0, b0 = int(cur[1:3], 16), int(cur[3:5], 16), int(cur[5:7], 16)
+            except ValueError:
+                r0, g0, b0 = 56, 189, 248
+
+            r_var, g_var, b_var = tk.IntVar(value=r0), tk.IntVar(value=g0), tk.IntVar(value=b0)
+            hex_var = tk.StringVar(value=cur)
+
+            wrap = tk.Frame(dlg, bg=_BG, padx=16, pady=14)
+            wrap.pack(fill="both", expand=True)
+
+            tk.Label(
+                wrap, text=title_txt.upper(), bg=_BG, fg=_ACCENT, font=("Segoe UI Semibold", 9)
+            ).pack(anchor="w", pady=(0, 8))
+
+            swatches = (
+                "#38BDF8", "#22C55E", "#FE6807", "#FF9248", "#A855F7", "#F43F5E",
+                "#FACC15", "#2DD4BF", "#60A5FA", "#EC4899", "#F8FAFC", "#94A3B8",
+            )
+            grid_f = tk.Frame(wrap, bg=_SURFACE, highlightbackground=_BORDER, highlightthickness=1, padx=8, pady=8)
+            grid_f.pack(fill="x", pady=(0, 10))
+
+            preview = tk.Label(wrap, width=10, height=2, bg=cur, relief="solid", bd=1)
+
+            def _sync_from_rgb(*_a: object) -> None:
+                hx = f"#{r_var.get():02X}{g_var.get():02X}{b_var.get():02X}"
+                hex_var.set(hx)
+                preview.configure(bg=hx)
+
+            def _set_hex(hx: str) -> None:
+                c = hx.strip().lstrip("#")
+                if len(c) == 6:
+                    try:
+                        r_var.set(int(c[0:2], 16))
+                        g_var.set(int(c[2:4], 16))
+                        b_var.set(int(c[4:6], 16))
+                        _sync_from_rgb()
+                    except ValueError:
+                        pass
+
+            for idx, sw in enumerate(swatches):
+                btn_sw = tk.Label(
+                    grid_f,
+                    width=3,
+                    height=1,
+                    bg=sw,
+                    highlightbackground=_BORDER,
+                    highlightthickness=1,
+                    cursor="hand2",
+                )
+                btn_sw.grid(row=idx // 6, column=idx % 6, padx=4, pady=4)
+                btn_sw.bind("<Button-1>", lambda _e, s_hex=sw: _set_hex(s_hex))
+
+            sliders_f = tk.Frame(wrap, bg=_SURFACE, highlightbackground=_BORDER, highlightthickness=1, padx=10, pady=8)
+            sliders_f.pack(fill="x", pady=(0, 10))
+            for ch_name, ch_var in (("R", r_var), ("G", g_var), ("B", b_var)):
+                row_s = tk.Frame(sliders_f, bg=_SURFACE)
+                row_s.pack(fill="x", pady=2)
+                tk.Label(row_s, text=ch_name, width=2, bg=_SURFACE, fg=_MUTED, font=("Consolas", 9, "bold")).pack(side="left")
+                tk.Scale(
+                    row_s,
+                    from_=0,
+                    to=255,
+                    orient="horizontal",
+                    variable=ch_var,
+                    command=lambda _v: _sync_from_rgb(),
+                    showvalue=False,
+                    bg=_SURFACE,
+                    fg=_TEXT,
+                    troughcolor=_BG,
+                    highlightthickness=0,
+                    activebackground=_ACCENT,
+                    length=170,
+                ).pack(side="left", padx=6)
+
+            bot_f = tk.Frame(wrap, bg=_BG)
+            bot_f.pack(fill="x", pady=(0, 10))
+            preview.pack(in_=bot_f, side="left", padx=(0, 10))
+            ent = ttk.Entry(bot_f, textvariable=hex_var, width=10, style="Dark.TEntry", font=("Consolas", 10))
+            ent.pack(side="left", ipady=3)
+            ent.bind("<Return>", lambda _e: _set_hex(hex_var.get()))
+            ent.bind("<FocusOut>", lambda _e: _set_hex(hex_var.get()))
+
+            actions_f = tk.Frame(wrap, bg=_BG)
+            actions_f.pack(fill="x")
+
+            def _ok() -> None:
+                _set_hex(hex_var.get())
+                result[0] = hex_var.get().strip().upper()
+                dlg.destroy()
+
+            ttk.Button(actions_f, text="Cancel", style="Dark.TButton", command=dlg.destroy).pack(side="right", padx=(6, 0))
+            ttk.Button(actions_f, text="Apply Color", style="Accent.TButton", command=_ok).pack(side="right")
+
+            dlg.update_idletasks()
+            x = win.winfo_rootx() + max(20, (win.winfo_width() - dlg.winfo_width()) // 2)
+            y = win.winfo_rooty() + max(20, (win.winfo_height() - dlg.winfo_height()) // 2)
+            dlg.geometry(f"+{x}+{y}")
+            win.wait_window(dlg)
+            return result[0]
+
         def _make_color_picker(label_txt: str, var: tk.StringVar) -> None:
             ttk.Label(ring_row, text=label_txt, style="Muted.TLabel").pack(side="left", padx=(4, 5))
             swatch = tk.Label(
@@ -975,12 +1089,11 @@ class TrayController:
             swatch.pack(side="left", padx=(0, 4))
 
             def _pick(_e: object = None) -> None:
-                picked = colorchooser.askcolor(color=var.get(), parent=win, title=f"Choose {label_txt} Color")
-                if picked and picked[1]:
-                    hex_col = str(picked[1]).upper()
-                    var.set(hex_col)
+                picked = _ask_dark_color(f"Choose {label_txt} Color", var.get())
+                if picked:
+                    var.set(picked)
                     try:
-                        swatch.configure(bg=hex_col)
+                        swatch.configure(bg=picked)
                     except tk.TclError:
                         pass
 
