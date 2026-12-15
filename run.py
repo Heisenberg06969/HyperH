@@ -547,7 +547,7 @@ class HyperHApp:
         if result.switched_app_mode:
             if result.switched_app_mode == "cycle":
                 cycle_order = ["auto", "default", "chat", "email", "code"]
-                if self.config.custom_mode_prompt.strip():
+                if self.config.custom_prompt.strip():
                     cycle_order.append("custom")
                 cur = self.config.mode_override
                 idx = cycle_order.index(cur) if cur in cycle_order else -1
