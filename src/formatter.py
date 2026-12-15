@@ -625,12 +625,20 @@ _MODE_SWITCH_RE = re.compile(
     r"(?P<mode>code|chat|email|default|auto)\s+mode[\s.!?]*$",
     re.IGNORECASE,
 )
+_MODE_CYCLE_RE = re.compile(
+    r"^\s*(?:(?:um|uh|so|hey)\s*[,\s]+)*(?:(?:hey[,\s-]*)?hyper\b[\s,.:;-]*)?"
+    r"(?:change|switch|cycle|next)\s+(?:the\s+)?mode[\s.!?]*$",
+    re.IGNORECASE,
+)
 
 
 def parse_mode_switch_command(raw_text: str) -> str | None:
-    """Detect 'Hey Hyper, switch to code/chat/email/default/auto mode'."""
-    m = _MODE_SWITCH_RE.match((raw_text or "").strip())
-    if not m:
-        return None
-    mode = m.group("mode").lower()
-    return mode if mode in (*VALID_APP_MODES, "auto") else None
+    """Detect named mode switch ('Hey Hyper, code mode') or generic cycle ('change mode')."""
+    text = (raw_text or "").strip()
+    m = _MODE_SWITCH_RE.match(text)
+    if m:
+        mode = m.group("mode").lower()
+        return mode if mode in (*VALID_APP_MODES, "auto") else None
+    if _MODE_CYCLE_RE.match(text):
+        return "cycle"
+    return None

@@ -545,9 +545,18 @@ class HyperHApp:
             )
 
         if result.switched_app_mode:
-            self.config.mode_override = result.switched_app_mode
+            if result.switched_app_mode == "cycle":
+                cycle_order = ["auto", "default", "chat", "email", "code"]
+                if self.config.custom_mode_prompt.strip():
+                    cycle_order.append("custom")
+                cur = self.config.mode_override
+                idx = cycle_order.index(cur) if cur in cycle_order else -1
+                new_mode = cycle_order[(idx + 1) % len(cycle_order)]
+            else:
+                new_mode = result.switched_app_mode
+            self.config.mode_override = new_mode
             save_config(self.config)
-            self.pill.show_notice(f"Mode: {result.switched_app_mode.capitalize()}")
+            self.pill.show_notice(f"Mode: {new_mode.capitalize()}")
             return
 
         if not result.formatted_text and not result.trailing_key:
