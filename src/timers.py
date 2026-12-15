@@ -6,10 +6,11 @@ import json
 import re
 import threading
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from src.config import CONFIG_DIR
 
@@ -152,7 +153,7 @@ def _extract_duration_seconds(body: str) -> tuple[int | None, int]:
     if tail_from_now:
         last_end += tail_from_now.end()
 
-    secs = int(round(total))
+    secs = round(total)
     if secs <= 0 or secs > MAX_TIMER_SECONDS:
         return None, 0
     return secs, last_end
@@ -282,7 +283,7 @@ class TimerManager:
             return
         try:
             items = _loads_json(self.path.read_bytes())
-        except Exception:
+        except (OSError, ValueError, TypeError):
             return
         if not isinstance(items, list):
             return
@@ -295,8 +296,8 @@ class TimerManager:
                 delay = (fire_dt - now_utc).total_seconds()
                 if delay > 1.0:
                     self._schedule_locked(entry, delay)
-            except Exception:
-                continue
+            except (ValueError, TypeError):
+                continue  # ignore malformed saved timer entry
         self._persist()
 
     def _schedule_locked(self, entry: ActiveTimer, delay_s: float) -> None:

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import ctypes
 import os
+import sys
 import threading
 import tkinter as tk
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from tkinter import ttk
-from typing import Callable
+from typing import Any
 
 import pystray
 from PIL import Image, ImageDraw, ImageTk
@@ -27,6 +29,7 @@ from src.config import (
     save_config,
 )
 from src.history import (
+    clear_history,
     get_model_cooldown,
     get_model_rate_statuses,
     get_usage_summary,
@@ -35,6 +38,7 @@ from src.history import (
 from src.offline_engine import (
     OFFLINE_LLM_MODELS,
     OFFLINE_STT_MODELS,
+    OfflineEngineError,
     delete_llm_model,
     delete_stt_model,
     download_llm_model,
@@ -69,8 +73,8 @@ def _apply_dark_titlebar(win: tk.Toplevel) -> None:
         ctypes.windll.dwmapi.DwmSetWindowAttribute(
             hwnd, 20, ctypes.byref(value), ctypes.sizeof(value)
         )
-    except Exception:
-        pass
+    except (AttributeError, OSError, tk.TclError):
+        pass  # dark titlebar unsupported on this OS/window
 
 
 def _configure_dark_style(root: tk.Tk) -> None:
@@ -572,7 +576,8 @@ class TrayController:
         self.root.iconphoto(True, *self._tk_icons)
         _apply_dark_titlebar(win)
         # Explicitly set 48x48 ICON_BIG via Win32 LoadImageW so Windows 11 taskbar never stretches a 16/32px icon
-        ico_path = Path(__file__).resolve().parent.parent / "assets" / "hyperh_logo.ico"
+        base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+        ico_path = base_dir / "assets" / "hyperh_logo.ico"
         if ico_path.exists():
             try:
                 win.update_idletasks()
@@ -589,8 +594,8 @@ class TrayController:
                         else None,
                         add="+",
                     )
-            except Exception:
-                pass
+            except (AttributeError, OSError, tk.TclError):
+                pass  # icon handle unavailable
 
     def _open_config_file(self) -> None:
         if not CONFIG_PATH.exists():
@@ -1209,7 +1214,7 @@ class TrayController:
         if cfg.offline_stt_model not in OFFLINE_STT_MODELS:
             off_stt_opts[f"Custom: {cfg.offline_stt_model}"] = cfg.offline_stt_model
         off_stt_rev = {v: k for k, v in off_stt_opts.items()}
-        off_stt_var = tk.StringVar(value=off_stt_rev.get(cfg.offline_stt_model, list(off_stt_opts.keys())[0]))
+        off_stt_var = tk.StringVar(value=off_stt_rev.get(cfg.offline_stt_model, next(iter(off_stt_opts.keys()))))
         off_stt_row = ttk.Frame(card_off, style="Card.TFrame")
         off_stt_row.grid(row=0, column=1, sticky="ew", pady=5)
         off_stt_row.columnconfigure(0, weight=1)
@@ -1271,7 +1276,7 @@ class TrayController:
                     _clear_dl_progress()
                     self.pill.run_on_ui(_refresh_stt_btn)
                     self.pill.run_on_ui(lambda: _sync_selected_models_for_engine() if win.winfo_exists() else None)
-                except Exception as exc:
+                except (OfflineEngineError, OSError, RuntimeError, ValueError) as exc:
                     _clear_dl_progress()
                     self.pill.run_on_ui(
                         lambda e=str(exc): (status_lbl.configure(fg="#F87171"), status_var.set(e[:72])) if win.winfo_exists() else None
@@ -1303,7 +1308,7 @@ class TrayController:
             raw_ref = get_custom_stt()
             try:
                 norm = parse_hf_stt_ref(raw_ref)
-            except Exception as exc:
+            except (OfflineEngineError, ValueError) as exc:
                 status_var.set(str(exc)[:68])
                 return
             custom_stt_btn.configure(text="0%")
@@ -1325,7 +1330,7 @@ class TrayController:
                         custom_stt_btn.configure(text="Ready", style="Ready.TButton")
                         _sync_selected_models_for_engine()
                     self.pill.run_on_ui(_done)
-                except Exception as exc:
+                except (OfflineEngineError, OSError, RuntimeError, ValueError) as exc:
                     _clear_dl_progress()
                     self.pill.run_on_ui(
                         lambda e=str(exc): (status_lbl.configure(fg="#F87171"), status_var.set(e[:72])) if win.winfo_exists() else None
@@ -1390,7 +1395,7 @@ class TrayController:
                     _clear_dl_progress()
                     self.pill.run_on_ui(_refresh_llm_btn)
                     self.pill.run_on_ui(lambda: _sync_selected_models_for_engine() if win.winfo_exists() else None)
-                except Exception as exc:
+                except (OfflineEngineError, OSError, RuntimeError, ValueError) as exc:
                     _clear_dl_progress()
                     self.pill.run_on_ui(
                         lambda e=str(exc): (status_lbl.configure(fg="#F87171"), status_var.set(e[:72])) if win.winfo_exists() else None
@@ -1422,7 +1427,7 @@ class TrayController:
             raw_ref = get_custom_llm()
             try:
                 repo_id, fname = parse_hf_gguf_ref(raw_ref)
-            except Exception as exc:
+            except (OfflineEngineError, ValueError) as exc:
                 status_var.set(str(exc)[:68])
                 return
             custom_llm_btn.configure(text="0%")
@@ -1446,7 +1451,7 @@ class TrayController:
                         custom_llm_btn.configure(text="Ready", style="Ready.TButton")
                         _sync_selected_models_for_engine()
                     self.pill.run_on_ui(_done)
-                except Exception as exc:
+                except (OfflineEngineError, OSError, RuntimeError, ValueError) as exc:
                     _clear_dl_progress()
                     self.pill.run_on_ui(
                         lambda e=str(exc): (status_lbl.configure(fg="#F87171"), status_var.set(e[:72])) if win.winfo_exists() else None
@@ -1598,7 +1603,7 @@ class TrayController:
                 )
             else:
                 stt_cb.configure(values=list(cloud_stt_options.keys()))
-                stt_var.set(cloud_stt_rev.get(cfg.stt_model, list(cloud_stt_options.keys())[0]))
+                stt_var.set(cloud_stt_rev.get(cfg.stt_model, next(iter(cloud_stt_options.keys()))))
 
             if em == "offline":
                 downloaded_llm = [
@@ -1746,7 +1751,7 @@ class TrayController:
                         if win.winfo_exists()
                         else None
                     )
-                except Exception as exc:
+                except (OfflineEngineError, OSError, RuntimeError, ValueError) as exc:
                     self.pill.run_on_ui(
                         lambda e=str(exc): (
                             status_lbl.configure(fg="#F87171"),
@@ -1888,6 +1893,24 @@ class TrayController:
         copy_btn_ref.append(copy_btn)
         copy_btn.pack(side="left", anchor="s")
 
+        clear_btn_ref: list[ttk.Button] = []
+
+        def _clear_history() -> None:
+            clear_history()
+            entries.clear()
+            box.configure(state="normal")
+            box.delete("1.0", "end")
+            box.insert("1.0", "History cleared.\n", "meta")
+            box.configure(state="disabled")
+            if clear_btn_ref:
+                clear_btn_ref[0].configure(text="Cleared ✓")
+
+        clear_btn = ttk.Button(
+            hist_footer, text="Clear History", style="Secondary.TButton", command=_clear_history
+        )
+        clear_btn_ref.append(clear_btn)
+        clear_btn.pack(side="left", anchor="s", padx=(8, 0))
+
         scratch_col = ttk.Frame(hist_footer, style="Dark.TFrame")
         scratch_col.pack(side="left", fill="x", expand=True, padx=(12, 0))
         ttk.Label(
@@ -1948,7 +1971,7 @@ class TrayController:
                     ts_local = (
                         datetime.fromisoformat(e.timestamp).astimezone().strftime("%b %d, %I:%M %p")
                     )
-                except Exception:
+                except (ValueError, TypeError):
                     ts_local = e.timestamp
                 box.insert(
                     "end",
@@ -1964,14 +1987,14 @@ class TrayController:
         try:
             import winsound
             winsound.MessageBeep(winsound.MB_ICONASTERISK)
-        except Exception:
-            pass
+        except (ImportError, RuntimeError, OSError):
+            pass  # audio alert optional
 
         if self._icon is not None:
             try:
                 self._icon.notify(timer.message, "HyperH Reminder")
-            except Exception:
-                pass
+            except (OSError, RuntimeError, AttributeError):
+                pass  # tray balloon optional
 
         def _open() -> None:
             win = tk.Toplevel(self.root)
@@ -1981,8 +2004,8 @@ class TrayController:
                 sw = win.winfo_screenwidth()
                 sh = win.winfo_screenheight()
                 win.geometry(f"470x320+{max(0, sw - 495)}+{max(0, sh - 380)}")
-            except Exception:
-                pass
+            except tk.TclError:
+                pass  # fallback to default geometry
             win.attributes("-topmost", True)
             win.minsize(380, 240)
 

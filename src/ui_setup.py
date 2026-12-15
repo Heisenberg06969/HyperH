@@ -5,9 +5,9 @@ from __future__ import annotations
 import threading
 import tkinter as tk
 import webbrowser
+from collections.abc import Callable
 from dataclasses import replace
 from tkinter import ttk
-from typing import Callable
 
 import httpx
 
@@ -23,6 +23,7 @@ from src.config import (
 from src.offline_engine import (
     OFFLINE_LLM_MODELS,
     OFFLINE_STT_MODELS,
+    OfflineEngineError,
     delete_llm_model,
     delete_stt_model,
     download_llm_model,
@@ -65,7 +66,7 @@ def verify_groq_api_key(api_key: str, timeout: float = 8.0) -> tuple[bool, str]:
         if resp.status_code == 401:
             return False, "Invalid Groq API key (401)."
         return False, f"Groq returned HTTP {resp.status_code}."
-    except Exception as exc:
+    except (httpx.HTTPError, OSError, ValueError) as exc:
         return False, f"Network check failed: {str(exc)[:45]}"
 
 
@@ -170,7 +171,7 @@ class SetupWizard:
         }
         off_stt_rev = {v: k for k, v in off_stt_opts.items()}
         off_stt_var = tk.StringVar(
-            value=off_stt_rev.get(cfg.offline_stt_model, list(off_stt_opts.keys())[0])
+            value=off_stt_rev.get(cfg.offline_stt_model, next(iter(off_stt_opts.keys())))
         )
 
         off_llm_opts = {
@@ -179,7 +180,7 @@ class SetupWizard:
         }
         off_llm_rev = {v: k for k, v in off_llm_opts.items()}
         off_llm_var = tk.StringVar(
-            value=off_llm_rev.get(cfg.offline_llm_model, list(off_llm_opts.keys())[0])
+            value=off_llm_rev.get(cfg.offline_llm_model, next(iter(off_llm_opts.keys())))
         )
 
         devices = list_input_devices()
@@ -536,7 +537,7 @@ class SetupWizard:
                             else None
                         )
                     )
-                except Exception as exc:
+                except (OfflineEngineError, OSError, RuntimeError, ValueError) as exc:
                     self.pill.run_on_ui(
                         lambda e=str(exc): (
                             (
@@ -619,7 +620,7 @@ class SetupWizard:
                             else None
                         )
                     )
-                except Exception as exc:
+                except (OfflineEngineError, OSError, RuntimeError, ValueError) as exc:
                     self.pill.run_on_ui(
                         lambda e=str(exc): (
                             (
@@ -783,7 +784,7 @@ class SetupWizard:
                             else None
                         )
                     )
-                except Exception as exc:
+                except (OSError, RuntimeError, ValueError) as exc:
                     self.pill.run_on_ui(
                         lambda e=str(exc): (
                             (mic_hint_var.set(f"Mic error: {e[:55]}"), _stop_mic_test())

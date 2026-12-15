@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import ctypes
-import ctypes.wintypes as wintypes
 import threading
 import time
+from collections.abc import Callable
+from ctypes import wintypes
 from pathlib import Path
-from typing import Callable
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -295,9 +295,10 @@ class HotkeyListener:
         def _low_level_proc(n_code: int, wparam: WPARAM, lparam: LPARAM) -> LRESULT:
             if n_code >= 0 and lparam:
                 info = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
-                if not (info.flags & LLKHF_INJECTED):
-                    if self._handle_key_event(int(wparam), int(info.vkCode)):
-                        return 1
+                if not (info.flags & LLKHF_INJECTED) and self._handle_key_event(
+                    int(wparam), int(info.vkCode)
+                ):
+                    return 1
             return user32.CallNextHookEx(self._hook, n_code, wparam, lparam)
 
         self._proc_ref = HOOKPROC(_low_level_proc)

@@ -19,9 +19,9 @@ from src.formatter import (
     is_whisper_prompt_hallucination,
     parse_mode_switch_command,
     prepare_ai_input,
+    should_bypass_llm,
     wrap_rewrite_input,
     wrap_transcript_input,
-    should_bypass_llm,
 )
 
 

@@ -7,7 +7,7 @@ import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import httpx
 
@@ -127,8 +127,8 @@ def _extract_error_message(response: httpx.Response) -> str:
         err = payload.get("error", {})
         if isinstance(err, dict) and err.get("message"):
             return str(err["message"])
-    except Exception:
-        pass
+    except (ValueError, TypeError, KeyError):
+        pass  # non-JSON error body; fall back to HTTP status code
     return f"HTTP {response.status_code}"
 
 
@@ -158,10 +158,10 @@ class GroqClient:
         if self._owns_client:
             self._client.close()
 
-    def __enter__(self) -> GroqClient:
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, *_args: Any) -> None:
+    def __exit__(self, *_args: object) -> None:
         self.close()
 
     def _auth_headers(self) -> dict[str, str]:
@@ -389,7 +389,7 @@ class GroqClient:
                         _extract_error_message(response),
                     )
                     continue
-            except Exception as exc:
+            except (httpx.HTTPError, ValueError, TypeError) as exc:
                 logger.warning("LLM model %s failed (%s); trying next fallback", candidate, exc)
                 continue
 

@@ -257,9 +257,7 @@ def should_bypass_llm(text: str, *, mode: str = "default") -> bool:
         return False
     if any(ch.isdigit() for ch in stripped):
         return False
-    if _BYPASS_BLOCKERS.search(stripped) or _SPACED_LETTERS.search(stripped):
-        return False
-    return True
+    return not (_BYPASS_BLOCKERS.search(stripped) or _SPACED_LETTERS.search(stripped))
 
 
 def fast_local_format(
@@ -478,7 +476,7 @@ def build_ai_fill_system_prompt(
     current_date: str | None = None,
 ) -> str:
     """Build the Stage 2 system prompt for inline_fill (<ask>) or full_prompt (Hey Hyper)."""
-    now_str = current_date or datetime.now().strftime("%A, %B %d, %Y at %I:%M %p")
+    now_str = current_date or datetime.now().astimezone().strftime("%A, %B %d, %Y at %I:%M %p")
     normalized_mode = app_mode if app_mode in VALID_APP_MODES else "default"
     mode_block = _MODE_INSTRUCTIONS[normalized_mode]
     dict_items = [t.strip() for t in (custom_dictionary or []) if t.strip()]
@@ -535,7 +533,7 @@ def build_ai_fill_system_prompt(
         "Input: The HTTP status for rate limit is <ask>HTTP code for too many requests</ask> so wait.\n"
         "Output: The HTTP status for rate limit is 429 so wait.\n"
         "Input: Right now it is <ask>what is the current time and let's see that</ask>\n"
-        f"Output: Right now it is {datetime.now().strftime('%I:%M %p').lstrip('0')} and let's see that.\n\n"
+        f"Output: Right now it is {datetime.now().astimezone().strftime('%I:%M %p').lstrip('0')} and let's see that.\n\n"
         f"Current Date & Time: {now_str}\n"
         f"{dict_block}\n\n"
         f"{mode_block}"

@@ -10,9 +10,10 @@ import threading
 import time
 
 _log = logging.getLogger("hyperh")
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Self
 
 import numpy as np
 import soundfile as sf
@@ -381,10 +382,10 @@ def _make_tqdm_class(on_progress: Callable[[int, float, float], None] | None):
             self.n = int(kwargs.get("initial") or 0)
             self._last_pct = -1
 
-        def __enter__(self) -> _ProgressTqdm:
+        def __enter__(self) -> Self:
             return self
 
-        def __exit__(self, *_args: Any) -> None:
+        def __exit__(self, *_args: object) -> None:
             self.close()
 
         def __iter__(self):
@@ -618,7 +619,9 @@ class OfflineEngine:
                     f"Offline model '{model_id}' not downloaded. Download it in Settings."
                 )
             try:
-                from faster_whisper import WhisperModel  # type: ignore[import-not-found]
+                from faster_whisper import (
+                    WhisperModel,  # type: ignore[import-not-found]
+                )
             except ImportError as exc:
                 raise OfflineEngineError(
                     "faster-whisper is not installed. Run: pip install faster-whisper"
@@ -630,7 +633,7 @@ class OfflineEngine:
                 self._stt_model = WhisperModel(
                     str(model_path), device="auto", compute_type="default"
                 )
-            except Exception:
+            except (OSError, RuntimeError, ValueError):
                 self._stt_model = WhisperModel(
                     str(model_path), device="cpu", compute_type="int8"
                 )
@@ -661,7 +664,7 @@ class OfflineEngine:
                     n_gpu_layers=-1,
                     verbose=False,
                 )
-            except Exception as exc:
+            except (OSError, RuntimeError, ValueError) as exc:
                 _log.warning(
                     "GPU offload failed for local LLM '%s' (%s); retrying CPU-only",
                     model_id,
@@ -734,7 +737,7 @@ class OfflineEngine:
             latency_ms = int((time.perf_counter() - t0) * 1000)
             content = str(resp["choices"][0]["message"]["content"])
             return content, latency_ms
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, KeyError, IndexError) as exc:
             _log.warning("Local LLM inference failed (%s); degrading cleanly", exc)
             return None, 0
 

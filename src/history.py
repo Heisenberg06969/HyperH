@@ -99,9 +99,18 @@ def read_recent_history(limit: int = 50, path: Path | None = None) -> list[Histo
         try:
             data = _loads_line(raw_line)
             entries.append(HistoryEntry(**data))
-        except Exception:
-            continue
+        except (OSError, ValueError, TypeError):
+            continue  # skip malformed history line
     return list(reversed(entries[-limit:]))
+
+
+def clear_history(path: Path | None = None) -> bool:
+    """Delete local dictation history file and return True if removed."""
+    target = path or HISTORY_PATH
+    if not target.exists():
+        return False
+    target.unlink(missing_ok=True)
+    return True
 
 
 def get_usage_summary(
@@ -121,15 +130,15 @@ def get_usage_summary(
     dictate_minutes = (total_audio + total_proc_s) / 60.0
     time_saved_minutes = round(max(0.0, typing_minutes - dictate_minutes), 1)
 
-    today_local = datetime.now().date()
+    today_local = datetime.now().astimezone().date()
     today_entries = []
     for e in entries:
         try:
             dt = datetime.fromisoformat(e.timestamp).astimezone()
             if dt.date() == today_local:
                 today_entries.append(e)
-        except Exception:
-            continue
+        except (ValueError, TypeError):
+            continue  # ignore unparseable timestamp
 
     today_requests = len(today_entries)
     today_audio = sum(e.audio_seconds for e in today_entries)
@@ -140,7 +149,7 @@ def get_usage_summary(
     if updated_raw:
         try:
             same_day_snapshot = datetime.fromisoformat(updated_raw).astimezone().date() == today_local
-        except Exception:
+        except (ValueError, TypeError):
             same_day_snapshot = True
     if not same_day_snapshot:
         live_limits = {}
@@ -203,7 +212,7 @@ def load_rate_limits(path: Path | None = None) -> dict[str, Any]:
         return {}
     try:
         return _loads_line(target.read_bytes())
-    except Exception:
+    except (OSError, ValueError, TypeError):
         return {}
 
 
@@ -243,9 +252,7 @@ def is_daily_rate_limit(
         return True
     if (retry_after or 0.0) > 120.0:
         return True
-    if parse_reset_seconds(reset_str) > 120.0:
-        return True
-    return False
+    return parse_reset_seconds(reset_str) > 120.0
 
 
 def mark_model_rate_limited(
@@ -293,7 +300,7 @@ def get_model_cooldown(
         if datetime.now(timezone.utc) >= until:
             return None
         return entry
-    except Exception:
+    except (ValueError, TypeError):
         return None
 
 

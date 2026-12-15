@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-
+import pytest
 from src import offline_engine
 from src.audio import encode_flac
 from src.offline_engine import (
@@ -51,11 +52,8 @@ def test_offline_engine_missing_model_raises(tmp_path, monkeypatch) -> None:
 
     eng = OfflineEngine()
     flac = encode_flac(np.zeros(4800, dtype=np.int16))
-    try:
+    with pytest.raises(OfflineEngineError, match="(?i)not downloaded"):
         eng.dictate(flac, stt_model="base.en")
-        assert False, "Expected OfflineEngineError when model is not downloaded"
-    except OfflineEngineError as exc:
-        assert "not downloaded" in str(exc).lower()
 
 
 def test_offline_engine_dictate_with_mocked_whisper(monkeypatch) -> None:
@@ -102,32 +100,20 @@ def test_custom_hf_safety_net_blocks_image_and_oversized_models(monkeypatch) -> 
     monkeypatch.setattr(huggingface_hub, "HfApi", _FakeApi)
 
     # Image model blocked for STT
-    try:
+    with pytest.raises(OfflineEngineError, match="text-to-image"):
         offline_engine.validate_custom_stt_repo("black-forest-labs/FLUX.1-dev")
-        assert False
-    except OfflineEngineError as exc:
-        assert "text-to-image" in str(exc)
 
     # Missing model.bin blocked for STT
-    try:
+    with pytest.raises(OfflineEngineError, match="model.bin"):
         offline_engine.validate_custom_stt_repo("openai/whisper-small")
-        assert False
-    except OfflineEngineError as exc:
-        assert "model.bin" in str(exc)
 
     # Image GGUF blocked
-    try:
+    with pytest.raises(OfflineEngineError, match="(?i)image"):
         offline_engine.validate_custom_gguf_file("city96/FLUX.1-dev-gguf", "flux1-dev-Q4_0.gguf")
-        assert False
-    except OfflineEngineError as exc:
-        assert "image" in str(exc).lower()
 
     # 70B / >10GB GGUF blocked
-    try:
+    with pytest.raises(OfflineEngineError, match="(?i)10 gb"):
         offline_engine.validate_custom_gguf_file("bartowski/Llama-3.3-70B-GGUF", "huge-70b.gguf")
-        assert False
-    except OfflineEngineError as exc:
-        assert "10 gb" in str(exc).lower()
 
 
 def test_delete_stt_and_llm_models(tmp_path, monkeypatch) -> None:

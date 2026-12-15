@@ -6,7 +6,6 @@ import json
 
 import httpx
 import pytest
-
 from src.groq_client import GroqAPIError, GroqClient
 from src.history import (
     append_history,
@@ -287,9 +286,8 @@ def test_stt_rate_limit_raises_groq_api_error() -> None:
         base_url="https://api.groq.com/openai/v1",
         transport=httpx.MockTransport(handler),
     )
-    with GroqClient("test-key", client=http) as gc:
-        with pytest.raises(GroqAPIError) as exc_info:
-            gc.dictate(b"fLaCmockbytes")
+    with GroqClient("test-key", client=http) as gc, pytest.raises(GroqAPIError) as exc_info:
+        gc.dictate(b"fLaCmockbytes")
 
     assert exc_info.value.is_rate_limit is True
     assert exc_info.value.retry_after == 12.0

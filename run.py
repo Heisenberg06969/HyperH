@@ -24,7 +24,11 @@ from src.history import (
     get_usage_summary,
     save_failed_audio_backup,
 )
-from src.offline_engine import OfflineEngine, OfflineEngineError, is_stt_model_downloaded
+from src.offline_engine import (
+    OfflineEngine,
+    OfflineEngineError,
+    is_stt_model_downloaded,
+)
 from src.timers import TimerManager
 from src.ui_pill import FloatingPill
 from src.ui_tray import TrayController
@@ -121,20 +125,19 @@ class HyperHApp:
         )
 
     def _apply_config(self, updated: HyperHConfig) -> None:
-        with self._pipeline_lock:
-            with self._lock:
-                self.config = updated
-                old_groq = self.groq
-                self.groq = GroqClient(updated.effective_api_key())
-                old_groq.close()
-                if updated.engine_mode == "cloud":
-                    self.offline.unload()
-                if not self.recorder.is_recording:
-                    self.recorder = self._build_recorder(updated)
-                self.hotkey.update_hotkey(updated.resolve_hotkey_vk())
-                rw_vk, rw_mods = updated.resolve_rewrite_hotkey()
-                self.hotkey.update_rewrite_hotkey(rw_vk, rw_mods)
-                self.hotkey.double_tap_lock_ms = updated.double_tap_lock_ms
+        with self._pipeline_lock, self._lock:
+            self.config = updated
+            old_groq = self.groq
+            self.groq = GroqClient(updated.effective_api_key())
+            old_groq.close()
+            if updated.engine_mode == "cloud":
+                self.offline.unload()
+            if not self.recorder.is_recording:
+                self.recorder = self._build_recorder(updated)
+            self.hotkey.update_hotkey(updated.resolve_hotkey_vk())
+            rw_vk, rw_mods = updated.resolve_rewrite_hotkey()
+            self.hotkey.update_rewrite_hotkey(rw_vk, rw_mods)
+            self.hotkey.double_tap_lock_ms = updated.double_tap_lock_ms
         self._refresh_pill_quota(updated)
         if updated.engine_mode in ("offline", "hybrid"):
             target_llm = updated.offline_llm_model if updated.engine_mode == "offline" else "none"
@@ -204,7 +207,7 @@ class HyperHApp:
         try:
             self.offline.preload(stt_model=stt_model, llm_model=llm_model)
             logger.info("Preloaded offline models: stt=%s llm=%s", stt_model, llm_model)
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, ImportError) as exc:
             logger.warning("Offline preload skipped/failed: %s", exc)
 
     def _on_record_start(self, locked: bool) -> None:
@@ -687,15 +690,15 @@ def main(argv: list[str] | None = None) -> int:
     # Set explicit AppUserModelID & Per-Monitor V2 DPI awareness
     try:
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("HyperH.VoiceDictation")
-    except Exception:
-        pass
+    except (AttributeError, OSError):
+        pass  # non-Windows or legacy shell32
     try:
         ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
-    except Exception:
+    except (AttributeError, OSError):
         try:
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
-        except Exception:
-            pass
+        except (AttributeError, OSError):
+            pass  # DPI awareness unavailable on older Windows
 
     _setup_logging()
     config = load_config()

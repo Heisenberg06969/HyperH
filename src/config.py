@@ -161,7 +161,7 @@ def _loads_json(raw: bytes) -> dict[str, Any]:
     else:
         loaded = json.loads(raw.decode("utf-8"))
     if not isinstance(loaded, dict):
-        raise ValueError("Config JSON root must be an object.")
+        raise TypeError("Config JSON root must be an object.")
     return loaded
 
 
@@ -263,11 +263,11 @@ def load_config(
     try:
         raw = _loads_json(target.read_bytes())
         return HyperHConfig(**_sanitize_dict(raw))
-    except Exception:
+    except (OSError, ValueError, TypeError, UnicodeDecodeError):
         try:
             target.replace(target.with_suffix(".json.bak"))
-        except Exception:
-            pass
+        except OSError:
+            pass  # best-effort backup of corrupt config
         return HyperHConfig()
 
 

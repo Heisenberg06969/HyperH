@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import ctypes
-import ctypes.wintypes as wintypes
 import math
 import os
 import queue
 import tkinter as tk
-from typing import Any, Callable
+from collections.abc import Callable
+from ctypes import wintypes
+from typing import Any
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont

@@ -5,8 +5,9 @@ from __future__ import annotations
 import io
 import math
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 import sounddevice as sd
@@ -263,7 +264,7 @@ class AudioRecorder:
                 cap = fallback_rate * self.max_seconds
                 if len(self._buffer) != cap:
                     self._buffer = np.zeros(cap, dtype=np.int16)
-                blk = max(FRAME_SAMPLES, int(round(fallback_rate * (FRAME_MS / 1000.0))))
+                blk = max(FRAME_SAMPLES, round(fallback_rate * (FRAME_MS / 1000.0)))
                 self._stream = sd.InputStream(
                     samplerate=fallback_rate,
                     channels=CHANNELS,
@@ -293,7 +294,7 @@ class AudioRecorder:
         captured = self._buffer[: self._write_pos].copy()
         if stream_rate != self.sample_rate and len(captured) > 0:
             x_old = np.linspace(0.0, 1.0, len(captured), endpoint=False)
-            new_len = max(1, int(round(len(captured) * (self.sample_rate / float(stream_rate)))))
+            new_len = max(1, round(len(captured) * (self.sample_rate / float(stream_rate))))
             x_new = np.linspace(0.0, 1.0, new_len, endpoint=False)
             captured = np.interp(x_new, x_old, captured.astype(np.float32)).astype(np.int16)
 

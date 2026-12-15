@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import orjson
-
 from src.config import HyperHConfig, load_config, save_config
 from src.ui_setup import verify_groq_api_key
 
@@ -174,6 +173,7 @@ def test_per_model_rate_limit_statuses_and_merge(tmp_path) -> None:
 
 def test_pill_dual_quota_ring_and_config_defaults() -> None:
     import queue
+
     from src.config import HyperHConfig
     from src.ui_pill import FloatingPill, _parse_hex_rgba
 
@@ -202,3 +202,25 @@ def test_pill_dual_quota_ring_and_config_defaults() -> None:
 
     img = pill._get_base_capsule_2x(152, "orange")
     assert img.size == (304, 104)
+
+
+def test_clear_history_removes_jsonl(tmp_path) -> None:
+    from src.history import append_history, clear_history, read_recent_history
+
+    hp = tmp_path / "history.jsonl"
+    append_history(
+        app_mode="default",
+        exe_name="notepad.exe",
+        raw_text="hello world",
+        formatted_text="Hello world.",
+        audio_seconds=1.2,
+        stt_latency_ms=100,
+        llm_latency_ms=80,
+        prompt_tokens=10,
+        completion_tokens=5,
+        path=hp,
+    )
+    assert len(read_recent_history(path=hp)) == 1
+    assert clear_history(path=hp) is True
+    assert read_recent_history(path=hp) == []
+    assert clear_history(path=hp) is False
