@@ -169,8 +169,8 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 20px;
-  border-radius: var(--radius-pill);
+  padding: 11px 18px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
@@ -435,10 +435,7 @@ select:focus-visible {
   font-size: var(--t-meta);
   font-weight: 600;
   color: var(--orange);
-  background: var(--orange-tint);
-  border: 1px solid rgba(254, 104, 7, 0.35);
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
+  padding: 0;
 }
 
 /* Interactive Demo Lab */
@@ -512,8 +509,8 @@ select:focus-visible {
 }
 
 .chip {
-  padding: 7px 14px;
-  border-radius: var(--radius-pill);
+  padding: 7px 13px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--muted);
@@ -521,7 +518,7 @@ select:focus-visible {
   font-size: var(--t-meta);
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }
 
 .chip:hover {
