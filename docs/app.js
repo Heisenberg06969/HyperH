@@ -291,7 +291,7 @@
   function transformDictation(raw, mode) {
     let text = raw.trim();
     if (!text) {
-      return { output: "", fast: false, path: "Waiting", notes: "Type or pick an example above." };
+      return { output: "", fast: false, path: "Waiting", notes: "Pick an example above." };
     }
 
     const words = text.split(/\s+/);
@@ -357,7 +357,7 @@
   }
 
   function renderDictation() {
-    const res = transformDictation(rawSpeechInput.value, appModeSelect.value);
+    const res = transformDictation(rawSpeechInput.textContent, appModeSelect.value);
     cleanOutput.textContent = res.output;
     dictPathBadge.textContent = res.path;
     dictPathBadge.className = res.fast ? "status-tag ok" : "status-tag";
@@ -374,7 +374,7 @@
     btn.addEventListener("click", () => {
       presetBar.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
       btn.classList.add("active");
-      rawSpeechInput.value = p.raw;
+      rawSpeechInput.textContent = p.raw;
       appModeSelect.value = p.mode;
       renderDictation();
     });
