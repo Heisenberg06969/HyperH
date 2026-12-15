@@ -894,6 +894,61 @@ select:focus-visible {
   line-height: 1.5;
 }
 
+/* FAQ */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 860px;
+}
+
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.15s ease;
+}
+
+.faq-item[open] {
+  border-color: var(--border-strong);
+}
+
+.faq-q {
+  list-style: none;
+  padding: 20px 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-lead);
+  color: var(--text);
+}
+
+.faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.faq-icon {
+  flex-shrink: 0;
+  color: var(--orange);
+  transition: transform 0.2s var(--ease-expo);
+}
+
+.faq-item[open] .faq-icon {
+  transform: rotate(180deg);
+}
+
+.faq-a {
+  padding: 0 24px 20px;
+  font-size: var(--t-body);
+  color: var(--muted);
+  line-height: 1.62;
+  max-width: 72ch;
+}
+
 /* Quick Start */
 .terminal-box {
   background: var(--surface);
