@@ -71,3 +71,12 @@ python run.py
 ## Architecture
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the thread/hook architecture, C/C++ pipeline, and module layout.
+
+---
+
+## Help Pay the Domain Rent
+
+HyperH is 100% free and open source. If it saves you time, you can pitch in toward domain & hosting costs:
+
+- **GitHub Sponsors**: [github.com/sponsors/Heisenberg06969](https://github.com/sponsors/Heisenberg06969)
+- **USDT (TRC20)**: `TPxdc8AbiRe5KrPxNexdtL1knp2NYWZy3d`
