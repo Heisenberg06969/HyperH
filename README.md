@@ -19,6 +19,7 @@
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-09080D?style=for-the-badge&logo=windows)](https://github.com/Heisenberg06969/HyperH/releases/tag/v1.0.0)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-Domain%20Rent-EA4AAA?style=for-the-badge&logo=githubsponsors)](https://github.com/sponsors/Heisenberg06969)
 
 </div>
 
