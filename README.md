@@ -19,7 +19,7 @@
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-09080D?style=for-the-badge&logo=windows)](https://github.com/Heisenberg06969/HyperH/releases/tag/v1.0.0)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
-[![Sponsor](https://img.shields.io/badge/Sponsor-Domain%20Rent-EA4AAA?style=for-the-badge&logo=githubsponsors)](https://github.com/sponsors/Heisenberg06969)
+[![Sponsor](https://img.shields.io/badge/Sponsor-Diet%20Coke-EA4AAA?style=for-the-badge&logo=githubsponsors)](https://github.com/sponsors/Heisenberg06969)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-0%25%20Fee%20Tip-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/heisenberg06969)
 
 </div>
@@ -75,9 +75,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the thread/hook architecture, C/C++ p
 
 ---
 
-## Help Pay the Domain Rent
+## Buy Me a Diet Coke ♥
 
-HyperH is 100% free and open source. If it saves you time, you can pitch in toward domain & hosting costs:
+Everyone says *"buy me a coffee."* Buy me a **Diet Coke** so I can make more free, open-source apps like this:
 
 - **Ko-fi (0% platform fee)**: [ko-fi.com/heisenberg06969](https://ko-fi.com/heisenberg06969)
 - **GitHub Sponsors**: [github.com/sponsors/Heisenberg06969](https://github.com/sponsors/Heisenberg06969)
