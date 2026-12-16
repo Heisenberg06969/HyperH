@@ -1,44 +1,72 @@
-# HyperH — Win + H, Reimagined
+<div align="center">
 
-> **Weightless, open-source voice dictation for Windows.**  
-> Hold one key anywhere, speak naturally, and release — clean text lands straight into your cursor.
+<img src="assets/hyperh_logo.png" alt="HyperH Logo" width="88" />
 
----
+```text
+██╗  ██╗██╗   ██╗██████╗ ███████╗██████╗ ██╗  ██╗
+██║  ██║╚██╗ ██╔╝██╔══██╗██╔════╝██╔══██╗██║  ██║
+███████║ ╚████╔╝ ██████╔╝█████╗  ██████╔╝███████║
+██╔══██║  ╚██╔╝  ██╔═══╝ ██╔══╝  ██╔══██╗██╔══██║
+██║  ██║   ██║   ██║     ███████╗██║  ██║██║  ██║
+╚═╝  ╚═╝   ╚═╝   ╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝
+```
 
-## Quick Start (2 Minutes)
+### **Windows heard you. HyperH understood you.**
+*Weightless, open-source voice dictation for Windows. Hold one key anywhere, speak naturally, and release — clean text lands straight at your cursor.*
 
-1. **Install dependencies** (Python 3.10+ on Windows):
-   ```powershell
-   pip install -r requirements.txt
-   ```
-   *(Optional, for Hybrid or 100% Offline mode: `pip install faster-whisper huggingface_hub`)*
-2. **Launch HyperH**:
-   ```powershell
-   python run.py
-   ```
-   On first launch, the **Welcome & Setup Wizard** guides you through choosing **Cloud Free Tier** (paste a free key from [console.groq.com/keys](https://console.groq.com/keys)), **Hybrid**, or **100% Offline**, testing your microphone, and setting your hotkey.
-3. **Start dictating anywhere**:
-   - **Hold `Right Alt`** (double-tap to lock hands-free) → speak → release to paste.
-   - **Highlight text + hold `Ctrl+Alt+H`** → say *"make this shorter"* or *"translate to Spanish"* to rewrite in-place.
-   - Click the orange **H** icon in your Windows system tray anytime to open **Settings**, **History & Usage**, or the **Setup Wizard**.
+[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-FE6807?style=for-the-badge&logo=github)](https://github.com/Heisenberg06969/HyperH/releases/tag/v1.0.0)
+[![CI](https://img.shields.io/github/actions/workflow/status/Heisenberg06969/HyperH/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Heisenberg06969/HyperH/actions)
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-09080D?style=for-the-badge&logo=windows)](https://github.com/Heisenberg06969/HyperH/releases/tag/v1.0.0)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 
----
-
-## Why HyperH? (Our USP)
-
-Built as a faster, smarter, near-zero-footprint alternative to Windows `Win + H` and heavy Electron dictation apps:
-
-- **Weightless on Hardware**: `< 40 MB` RAM and `0.0%` idle CPU via event-driven Win32 `WH_KEYBOARD_LL` hooks—no Chromium/Electron runtime, no PowerShell subprocesses.
-- **C/C++ Accelerated Pipeline**: Audio capture (`PortAudio`), ring buffers (`NumPy`), silence trimming (`WebRTC VAD`), FLAC compression (`libsndfile`), and JSON parsing (`orjson`) all run in native compiled code.
-- **Smart Formatting**: Automatically resolves spoken numbers vs. words (`₹500`, `4:30 PM`, `95%`), spelled acronyms (`API`, `.py`), proper noun capitalization, and spoken backtracking (*"2, actually 3"*).
-- **Clipboard Safe**: Snapshots and restores your clipboard on every paste.
-- **App-Aware**: Detects whether your cursor is in VS Code, WhatsApp, or Gmail and adapts formatting automatically.
-- **100% Free & Open Source**: Bring your own free Groq API key from [console.groq.com/keys](https://console.groq.com/keys).
+</div>
 
 ---
 
-## Documentation Suite (Ready for Builder Agent)
+## Download & Quick Start
 
-1. [ARCHITECTURE.md](file:///c:/Users/Niloy/Downloads/Personal/python/brain_dump/02_Active_Projects/HyperH/ARCHITECTURE.md) — C/C++ library stack, thread/hook design, audio/FLAC/Groq pipeline, file tree, and resource targets.
-2. [FORMATTING_SPEC.md](file:///c:/Users/Niloy/Downloads/Personal/python/brain_dump/02_Active_Projects/HyperH/FORMATTING_SPEC.md) — Numbers vs. words (ITN), acronyms, proper noun capitalization, backtracking, and app-aware modes.
-3. [BUILDER_PROMPT.md](file:///c:/Users/Niloy/Downloads/Personal/python/brain_dump/02_Active_Projects/HyperH/BUILDER_PROMPT.md) — Self-contained prompt to hand off directly to an autonomous builder agent.
+### Option A — Standalone Windows App (Recommended)
+1. Download **`HyperH-v1.0.0-win64.zip`** from [**GitHub Releases (v1.0.0)**](https://github.com/Heisenberg06969/HyperH/releases/tag/v1.0.0).
+2. Extract the archive and run **`HyperH.exe`**.
+3. Follow the 3-step **Setup Wizard** (choose **Cloud Free Tier** with a key from [console.groq.com/keys](https://console.groq.com/keys), **Hybrid**, or **100% Offline**).
+
+### Option B — Run from Source
+```powershell
+git clone https://github.com/Heisenberg06969/HyperH.git
+cd HyperH
+pip install -r requirements.txt
+# Optional for Hybrid or 100% Offline STT:
+pip install faster-whisper huggingface_hub
+python run.py
+```
+
+---
+
+## Core Controls
+
+| Action | Shortcut / Voice Command | What Happens |
+| :--- | :--- | :--- |
+| **Push-to-Talk** | Hold **`Right Alt`** | Records speech, cleans fillers/corrections, pastes at cursor |
+| **Hands-Free Lock** | Double-tap **`Right Alt`** | Locks recording hands-free; tap again to stop & paste |
+| **Rewrite Highlighted Text** | Highlight + **`Ctrl + Alt + H`** | Say *"make this shorter"* or *"more polite"* to rewrite in-place |
+| **Ask AI Mid-Sentence** | *"ask Hyper ...?"* / *"Hey Hyper, ..."* | Inserts the direct answer right at your cursor |
+| **Switch Formatting Mode** | Say *"change mode"* or *"Hyper, code mode"* | Cycles `Auto → Default → Chat → Email → Code` |
+| **Smart Reminders** | *"Hyper, remind me in 5 minutes"* | Sets a local timer with app context & popup **Copy Message** |
+
+---
+
+## Why HyperH?
+
+- **Weightless on Hardware**: Event-driven Win32 `WH_KEYBOARD_LL` hooks (`0.0%` idle CPU) with no Chromium or Electron runtime.
+- **C/C++ & Rust Accelerated**: `PortAudio` capture, `NumPy` ring buffers, `WebRTC VAD` silence trimming, `libsndfile` FLAC encoding, and `orjson` serialization.
+- **Smart Cleanup**: Fixes spoken backtracking (*"at 2, actually 3 PM"* → `3 PM`), removes hesitation fillers (*"um"*, *"uh"*), and formats lists, currency (`₹500`, `$25`), and percentages (`95%`).
+- **Dual Quota Ring Pill**: Live half-circle indicators around the floating pill show your **LLM** (left) and **STT** (right) daily quota at a glance, with custom colors in Settings.
+- **Cloud, Hybrid, or 100% Offline**: Automatic rate-limit model fallback on Groq free tier, Hybrid local STT + cloud LLM, or fully offline Whisper + custom Hugging Face models.
+- **Clipboard Safe**: Snapshots and restores your previous clipboard contents after every paste.
+
+---
+
+## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the thread/hook architecture, C/C++ pipeline, and module layout.
