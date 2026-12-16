@@ -10,7 +10,6 @@ build/
 *.flac
 .DS_Store
 Thumbs.db
-docs/
 step-up.md
 BUILDER_PROMPT.md
 FORMATTING_SPEC.md
