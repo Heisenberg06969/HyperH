@@ -77,7 +77,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the thread/hook architecture, C/C++ p
 
 ## Buy Me a Diet Coke ♥
 
-Everyone says *"buy me a coffee."* Buy me a **Diet Coke** so I can make more free, open-source apps like this:
+Everyone says *"buy me a coffee."* Coffee is overrated. My code runs better on **Diet Coke**. Help me keep building free stuff!
 
 - **Ko-fi (0% platform fee)**: [ko-fi.com/heisenberg06969](https://ko-fi.com/heisenberg06969)
 - **GitHub Sponsors**: [github.com/sponsors/Heisenberg06969](https://github.com/sponsors/Heisenberg06969)
